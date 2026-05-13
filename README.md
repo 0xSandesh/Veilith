@@ -55,11 +55,11 @@ Token is saved to auth_token.txt.
 You must have written authorization from the target organization before proceeding.
 
 
-##Step 2 — Start the Server
+##Step 2 — Start the Server run command = 
 uvicorn server.app:app --reload --port 8080
-Server runs at http://127.0.0.1:8080
 
-##Step 3 — Cloning Target Login Page
+
+##Step 3 — Cloning Target Login Page run command = 
 python3 cli/veilith.py <TARGET_URL> \
   --id <CAMPAIGN_ID> \
   --auth $(cat auth_token.txt) \
