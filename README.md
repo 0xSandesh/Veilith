@@ -31,12 +31,12 @@ pip
 
 ##Step 1 — Clone the repository
 git clone https://github.com/0xSandesh/Veilith.git
-cd Veilith
+Then  run command cd Veilith
 
-##Step 2 — Install dependencies
+##Step 2 — Install dependencies = 
 pip install -r requirements.txt
 
-##Step 3 — Install as editable package
+##Step 3 — Install as editable package = 
 pip install -e .
 
 ##Usage
