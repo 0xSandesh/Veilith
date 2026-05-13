@@ -24,32 +24,6 @@ Built for: Red Teamers · Security Awareness Trainers · Penetration Testers
 - Frontend — Vanilla JS behavior tracker, HTML dashboard
 - CLI — Typer
 
-##Project Structure
-Veilith/
-├── analytics/           # Profiler, DB models
-│   ├── models.py
-│   ├── profiler.py
-│
-├── auth/                # JWT authorization system
-│   └── consent.py
-├── cli/                 # Command line interface
-│   └── veilith.py
-├── core/                # Website cloning engine
-│   └── cloner.py
-├── frontend/            # Tracker JS + analytics dashboard
-│   ├── tracker.js
-│   └── dashboard.html
-├── osint/               # Passive recon module
-│   └── recon.py
-├── scripts/             # Token generator
-│   └── gen_token.py
-├── server/              # FastAPI app + fear engine
-│   ├── app.py
-│   └── fear_engine.py
-├── requirements.txt
-├── setup.py
-└── README.md
-
 ##Installation Requirements
 
 Python 3.11+
