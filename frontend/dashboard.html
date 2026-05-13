@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Veilith Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #0a0a0f; color: #e2e8f0; font-family: monospace; padding: 20px; }
+        h1 { color: #60a5fa; margin-bottom: 20px; }
+        .card { background: #111827; border: 1px solid #1f2937; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+        .card h2 { color: #a78bfa; margin-bottom: 15px; font-size: 14px; text-transform: uppercase; }
+        .stat { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #1f2937; }
+        .stat:last-child { border: none; }
+        .stat-value { color: #34d399; font-weight: bold; }
+        .score { font-size: 48px; color: #f59e0b; font-weight: bold; }
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+        .badge-low { background: #dc2626; }
+        .badge-moderate { background: #d97706; }
+        .badge-high { background: #059669; }
+        .submission { background: #1f2937; padding: 12px; border-radius: 6px; margin-bottom: 10px; font-size: 13px; }
+        input { background: #1f2937; border: 1px solid #374151; color: white; padding: 8px 12px; border-radius: 6px; width: 300px; }
+        button { background: #3b82f6; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-left: 8px; }
+        .warning { color: #f59e0b; }
+    </style>
+</head>
+<body>
+    <h1> Veilith — Campaign Dashboard</h1>
+
+    <div class="card">
+        <h2>Load Campaign</h2>
+        <input id="cid" placeholder="Enter Campaign ID" />
+        <button onclick="loadReport()">Analyze</button>
+    </div>
+   
+    <div class="card">
+      <h2> OSINT Recon</h2>
+      <input id="osint-domain" placeholder="Target domain (e.g. example.com)" />
+      <button onclick="runOSINT()">Recon</button>
+     <div id="osint-results" style="margin-top:15px;"></div>
+   </div>
+
+    <div id="report" style="display:none">
+        <div class="card">
+            <h2> Psychological Profile</h2>
+            <div style="text-align:center; padding: 20px 0;">
+                <div class="score" id="score">--</div>
+                <div style="color:#94a3b8; margin: 8px 0;">Confidence Score</div>
+                <span class="badge" id="awareness-badge">--</span>
+            </div>
+            <div class="stat"><span>Security Awareness</span><span class="stat-value" id="awareness">--</span></div>
+            <div class="stat"><span>Most Effective Vector</span><span class="stat-value" id="vector">--</span></div>
+            <div class="stat"><span>Training Priority</span><span class="stat-value" id="priority">--</span></div>
+        </div>
+
+        <div class="card">
+            <h2> Session Stats</h2>
+            <div class="stat"><span>Total Events</span><span class="stat-value" id="events">--</span></div>
+            <div class="stat"><span>Form Submissions</span><span class="stat-value" id="submissions-count">--</span></div>
+        </div>
+
+        <div class="card">
+            <h2> Captured Submissions</h2>
+            <div id="submissions-list">No submissions yet.</div>
+        </div>
+    </div>
+
+    <script>
+        async function loadReport() {
+            const cid = document.getElementById('cid').value.trim();
+            if (!cid) return;
+
+            const res = await fetch(`/api/report/${cid}`);
+            const data = await res.json();
+
+            document.getElementById('report').style.display = 'block';
+            document.getElementById('score').textContent = data.profile.confidence_score + '%';
+            document.getElementById('awareness').textContent = data.profile.security_awareness;
+            document.getElementById('vector').textContent = data.profile.most_effective_vector;
+            document.getElementById('priority').textContent = data.profile.training_priority;
+            document.getElementById('events').textContent = data.total_events;
+            document.getElementById('submissions-count').textContent = data.total_submissions;
+
+            const badge = document.getElementById('awareness-badge');
+            badge.textContent = data.profile.security_awareness + ' Awareness';
+            badge.className = 'badge badge-' + data.profile.security_awareness.toLowerCase();
+
+            const list = document.getElementById('submissions-list');
+            if (data.submissions.length === 0) {
+                list.innerHTML = 'No submissions yet.';
+            } else {
+                list.innerHTML = data.submissions.map(s => `
+                    <div class="submission">
+                        <div class="warning">Captured at ${s.time}</div>
+                        <div>IP: ${s.ip}</div>
+                        <pre>${JSON.stringify(s.data, null, 2)}</pre>
+                    </div>
+                `).join('');
+            }
+        }
+      async function runOSINT() {
+    const domain = document.getElementById('osint-domain').value.trim();
+    if (!domain) return;
+
+    document.getElementById('osint-results').innerHTML = 
+        '<span style="color:#60a5fa">Running recon... please wait</span>';
+
+    const res = await fetch(`/api/osint/${domain}`);
+    const data = await res.json();
+    const ctx = data.spearphish_context;
+
+    document.getElementById('osint-results').innerHTML = `
+        <div class="stat"><span>Company</span>
+            <span class="stat-value">${ctx.company}</span></div>
+        <div class="stat"><span>Site Title</span>
+            <span class="stat-value">${ctx.site_title}</span></div>
+        <div class="stat"><span>Technologies</span>
+            <span class="stat-value">${ctx.technologies.join(', ') || 'None detected'}</span></div>
+        <div class="stat"><span>Emails Found</span>
+            <span class="stat-value">${ctx.emails_found}</span></div>
+        <div class="stat"><span>Recommended Pretext</span>
+            <span class="stat-value">${ctx.recommended_pretext}</span></div>
+        <div class="stat"><span>Suggested Sender</span>
+            <span class="stat-value">${ctx.suggested_sender}</span></div>
+        <div class="stat"><span>Suggested Subject</span>
+            <span class="stat-value">${ctx.suggested_subject}</span></div>
+        <hr style="border-color:#1f2937; margin:10px 0">
+        <div><span style="color:#94a3b8">Subdomains found: </span>
+            <span style="color:#34d399">${data.subdomains.length}</span></div>
+        <div style="font-size:12px; color:#6b7280; margin-top:5px">
+            ${data.subdomains.slice(0, 10).join('<br>')}
+        </div>
+    `;
+}
+    </script>
+</body>
+</html>

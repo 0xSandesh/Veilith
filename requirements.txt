@@ -1,0 +1,33 @@
+# Veilith - Requirements
+# Install with: pip install -r requirements.txt --break-system-packages
+
+# Web Framework
+fastapi
+uvicorn
+
+# HTTP & Scraping
+httpx
+requests
+requests-html
+beautifulsoup4
+lxml_html_clean
+
+# Browser Automation
+playwright
+
+# Database
+sqlalchemy
+
+# CLI
+typer
+
+# Authentication
+pyjwt
+
+# OSINT
+python-whois
+dnspython
+
+# PDF Reports
+reportlab
+
