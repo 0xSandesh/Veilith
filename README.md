@@ -30,7 +30,7 @@ Python 3.11+
 pip
 
 ##Step 1 — Clone the repository
-git clone https://github.com/yourusername/Veilith.git
+git clone https://github.com/0xSandesh/Veilith.git
 cd Veilith
 
 ##Step 2 — Install dependencies
